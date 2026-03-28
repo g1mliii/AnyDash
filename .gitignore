@@ -5,7 +5,6 @@ node_modules/
 dist/
 build/
 .vite/
-src-tauri/target/
 
 # Python
 backend/__pycache__/
@@ -14,6 +13,7 @@ backend/venv/
 backend/*.egg-info/
 backend/.mypy_cache/
 backend/.ruff_cache/
+__pycache__/
 *.pyc
 *.pyo
 
@@ -48,14 +48,14 @@ src-tauri/target/
 src-tauri/WixTools/
 src-tauri/gen/
 
-# Bundled Python (distribution)
+# Bundled Python sidecar (production builds only — not committed)
 backend/dist/
 backend/build/
+src-tauri/binaries/
+
+# Local-only planning docs (not committed)
 AGENT.md
 IMPLEMENTATION_PLAN.md
-tasks/lessons.md
-tasks/operating_principles.md
-tasks/README.md
-tasks/todo.md
+tasks/
 CLAUDE.md
 .claude/

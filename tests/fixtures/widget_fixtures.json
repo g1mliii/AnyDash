@@ -1,0 +1,153 @@
+{
+  "valid": [
+    {
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "bar-chart",
+      "title": "Monthly Revenue",
+      "payload": {
+        "labels": ["Jan", "Feb", "Mar"],
+        "datasets": [{ "label": "Revenue", "values": [100, 200, 300] }]
+      },
+      "dataSource": {
+        "pluginId": "finance-api",
+        "endpoint": "revenue",
+        "lastFetched": "2026-03-28T10:00:00Z"
+      },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "instanceId": "550e8400-e29b-41d4-a716-446655440001",
+      "widgetType": "line-chart",
+      "title": "Weekly Commits",
+      "payload": {
+        "labels": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+        "datasets": [{ "label": "Commits", "values": [5, 12, 8, 15, 3] }]
+      },
+      "dataSource": {
+        "pluginId": "github",
+        "endpoint": "commits",
+        "lastFetched": "2026-03-28T10:00:00Z",
+        "refreshInterval": 300
+      },
+      "layout": { "x": 6, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "instanceId": "550e8400-e29b-41d4-a716-446655440002",
+      "widgetType": "kpi-card",
+      "title": "Total Users",
+      "payload": {
+        "label": "Active Users",
+        "value": 1234,
+        "change": 5.2,
+        "changeDirection": "up"
+      },
+      "dataSource": {
+        "pluginId": "analytics",
+        "endpoint": "users",
+        "lastFetched": "2026-03-28T10:00:00Z"
+      },
+      "layout": { "x": 0, "y": 4, "w": 3, "h": 2 }
+    },
+    {
+      "instanceId": "550e8400-e29b-41d4-a716-446655440003",
+      "widgetType": "kpi-card",
+      "title": "Build Status",
+      "payload": {
+        "label": "Status",
+        "value": "Passing"
+      },
+      "dataSource": {
+        "pluginId": "github",
+        "endpoint": "ci-status",
+        "lastFetched": "2026-03-28T10:00:00Z"
+      },
+      "layout": { "x": 3, "y": 4, "w": 3, "h": 2 }
+    },
+    {
+      "instanceId": "550e8400-e29b-41d4-a716-446655440004",
+      "widgetType": "data-table",
+      "title": "Recent Issues",
+      "payload": {
+        "columns": [
+          { "key": "id", "label": "ID", "type": "number" },
+          { "key": "title", "label": "Title", "type": "string" },
+          { "key": "status", "label": "Status", "type": "string" }
+        ],
+        "rows": [
+          { "id": 1, "title": "Fix login bug", "status": "open" },
+          { "id": 2, "title": "Add dark mode", "status": "closed" }
+        ]
+      },
+      "dataSource": {
+        "pluginId": "github",
+        "endpoint": "issues",
+        "lastFetched": "2026-03-28T10:00:00Z"
+      },
+      "layout": { "x": 0, "y": 6, "w": 12, "h": 4 }
+    }
+  ],
+  "invalid": [
+    {
+      "_description": "missing widgetType",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "No Type",
+      "payload": {},
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "_description": "bar-chart with empty labels",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "bar-chart",
+      "title": "Bad Chart",
+      "payload": { "labels": [], "datasets": [{ "label": "A", "values": [1] }] },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "_description": "bar-chart with empty datasets",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "bar-chart",
+      "title": "Bad Chart",
+      "payload": { "labels": ["A"], "datasets": [] },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "_description": "invalid UUID",
+      "instanceId": "not-a-uuid",
+      "widgetType": "kpi-card",
+      "title": "Bad ID",
+      "payload": { "label": "Test", "value": 42 },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "_description": "layout w exceeds max (12)",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "kpi-card",
+      "title": "Too Wide",
+      "payload": { "label": "Test", "value": 42 },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 15, "h": 4 }
+    },
+    {
+      "_description": "data-table with empty columns",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "data-table",
+      "title": "No Columns",
+      "payload": { "columns": [], "rows": [] },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    },
+    {
+      "_description": "unknown widgetType",
+      "instanceId": "550e8400-e29b-41d4-a716-446655440000",
+      "widgetType": "pie-chart",
+      "title": "Unknown Type",
+      "payload": { "slices": [] },
+      "dataSource": { "pluginId": "x", "endpoint": "y", "lastFetched": "2026-03-28T10:00:00Z" },
+      "layout": { "x": 0, "y": 0, "w": 6, "h": 4 }
+    }
+  ]
+}
