@@ -1,0 +1,240 @@
+/* Dashboard grid */
+.dashboard-grid {
+  height: 100%;
+  min-height: 0;
+}
+
+/* react-grid-layout dark theme overrides */
+.dashboard-rgl {
+  min-height: 100%;
+}
+
+.react-grid-item.react-grid-placeholder {
+  background-color: var(--color-accent);
+  opacity: 0.15;
+  border-radius: var(--radius-lg);
+}
+
+.react-grid-item > .react-resizable-handle {
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.react-grid-item:hover > .react-resizable-handle {
+  opacity: 0.5;
+}
+
+.react-grid-item > .react-resizable-handle::after {
+  border-right-color: var(--color-text-muted);
+  border-bottom-color: var(--color-text-muted);
+}
+
+/* Widget card */
+.widget-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.widget-content {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-sm);
+  overflow: hidden;
+}
+
+/* Widget toolbar */
+.widget-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 36px;
+  padding: 0 var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.widget-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.widget-toolbar-title {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.widget-drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  cursor: grab;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.widget-drag-handle:hover {
+  color: var(--color-text-dim);
+}
+
+.widget-drag-handle:active {
+  cursor: grabbing;
+}
+
+.widget-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.widget-toolbar:hover .widget-toolbar-actions {
+  opacity: 1;
+}
+
+.widget-toolbar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.widget-toolbar-btn:hover {
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.widget-toolbar-btn-danger:hover {
+  color: var(--color-error);
+}
+
+/* Widget error state */
+.widget-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  text-align: center;
+}
+
+.widget-error-icon {
+  color: var(--color-error);
+}
+
+.widget-error-title {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text);
+}
+
+.widget-error-message {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  max-width: 240px;
+  word-break: break-word;
+}
+
+.widget-error-retry {
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-2);
+  color: var(--color-text);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.widget-error-retry:hover {
+  background-color: var(--color-border);
+}
+
+/* Widget skeleton */
+.widget-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: var(--space-md);
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-2);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-block {
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-2);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}
+
+.skeleton-short {
+  width: 40%;
+}
+
+.skeleton-long {
+  width: 80%;
+}
+
+.skeleton-full {
+  width: 100%;
+}
+
+.skeleton-rect {
+  width: 80%;
+  height: 60%;
+}
+
+.skeleton-circle {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-line,
+  .skeleton-block {
+    animation: none;
+    opacity: 0.6;
+  }
+}

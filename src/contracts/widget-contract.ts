@@ -104,6 +104,7 @@ const WidgetManifestSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
   examplePayload: z.unknown(),
+  uiStateSchema: z.unknown().optional(),
 });
 
 // --- Dashboard Layout ---
