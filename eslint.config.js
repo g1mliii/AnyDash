@@ -6,7 +6,7 @@ import reactRefreshPlugin from 'eslint-plugin-react-refresh';
 import prettierConfig from 'eslint-config-prettier';
 
 export default tseslint.config(
-  { ignores: ['dist', 'src-tauri', 'backend', '*.config.js', '*.config.ts'] },
+  { ignores: ['dist', 'src-tauri', 'backend', 'scripts', '*.config.js', '*.config.ts'] },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
