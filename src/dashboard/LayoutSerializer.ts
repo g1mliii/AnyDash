@@ -57,31 +57,31 @@ function deserializeDashboard(json: string): DashboardLayout {
   return DashboardLayoutSchema.parse(raw);
 }
 
+function writeBrowserSnapshot(json: string): void {
+  localStorage.setItem(STORAGE_KEY, json);
+}
+
+function readBrowserSnapshot(): string | null {
+  return localStorage.getItem(STORAGE_KEY);
+}
+
 /** Save dashboard to persistent storage. */
 async function saveDashboard(widgets: WidgetInstance[], meta: DashboardMeta): Promise<void> {
   const json = serializeDashboard(widgets, meta);
+  writeBrowserSnapshot(json);
 
   if (isTauri()) {
     const store = await getTauriStoreHandle();
     await store.set(STORAGE_KEY, json);
     await store.save();
-  } else {
-    localStorage.setItem(STORAGE_KEY, json);
   }
 }
 
-/** Best-effort lifecycle save that targets the same storage backend as autosave. */
+/** Best-effort lifecycle save using a synchronous browser snapshot. */
 function flushDashboardSave(widgets: WidgetInstance[], meta: DashboardMeta): void {
-  if (isTauri()) {
-    void saveDashboard(widgets, meta).catch((err: unknown) => {
-      console.error('Failed to flush dashboard:', err);
-    });
-    return;
-  }
-
   try {
     const json = serializeDashboard(widgets, meta);
-    localStorage.setItem(STORAGE_KEY, json);
+    writeBrowserSnapshot(json);
   } catch (err) {
     console.error('Failed to flush dashboard:', err);
   }
@@ -90,32 +90,21 @@ function flushDashboardSave(widgets: WidgetInstance[], meta: DashboardMeta): voi
 /** Load dashboard from persistent storage. Returns null if nothing saved. */
 async function loadDashboard(): Promise<DashboardLayout | null> {
   try {
-    let json: string | null = null;
-
     if (isTauri()) {
       const store = await getTauriStoreHandle();
       const value = await store.get<string>(STORAGE_KEY);
-      json = value ?? null;
-    } else {
-      json = localStorage.getItem(STORAGE_KEY);
+      if (value) return deserializeDashboard(value);
+
+      const snapshot = readBrowserSnapshot();
+      return snapshot ? deserializeDashboard(snapshot) : null;
     }
 
+    const json = readBrowserSnapshot();
     if (!json) return null;
     return deserializeDashboard(json);
   } catch (err) {
     console.error('Failed to load dashboard:', err);
     return null;
-  }
-}
-
-/** Delete saved dashboard from persistent storage. */
-async function deleteSavedDashboard(): Promise<void> {
-  if (isTauri()) {
-    const store = await getTauriStoreHandle();
-    await store.delete(STORAGE_KEY);
-    await store.save();
-  } else {
-    localStorage.removeItem(STORAGE_KEY);
   }
 }
 
@@ -125,5 +114,4 @@ export {
   saveDashboard,
   flushDashboardSave,
   loadDashboard,
-  deleteSavedDashboard,
 };

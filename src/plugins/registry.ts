@@ -25,18 +25,20 @@ interface UIPluginRegistration {
 
 const registry = new Map<string, UIPluginRegistration>();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyPluginLoader = () => Promise<{ default: ComponentType<any> }>;
-
-function register(
+function register<TProps extends WidgetPluginProps>(
   manifest: WidgetManifest,
-  loader: AnyPluginLoader,
+  loader: () => Promise<{ default: ComponentType<TProps> }>,
   payloadSchema: ZodSchema,
   uiStateSchema?: ZodSchema,
 ) {
   registry.set(manifest.widgetType, {
     manifest,
-    component: lazy(loader as () => Promise<{ default: ComponentType<WidgetPluginProps> }>),
+    component: lazy(async () => {
+      const module = await loader();
+      return {
+        default: module.default as unknown as ComponentType<WidgetPluginProps>,
+      };
+    }),
     payloadSchema,
     uiStateSchema,
   });
