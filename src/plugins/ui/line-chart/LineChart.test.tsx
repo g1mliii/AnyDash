@@ -8,7 +8,7 @@ describe('LineChart', () => {
     const { container } = render(
       <LineChart payload={examplePayload} width={600} height={400} />,
     );
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('.recharts-wrapper')).toBeInTheDocument();
   });
 
   it('accepts payload with multiple datasets', () => {
@@ -25,6 +25,14 @@ describe('LineChart', () => {
         height={400}
       />,
     );
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('.recharts-wrapper')).toBeInTheDocument();
+  });
+
+  it('does not render before the container has a measurable size', () => {
+    const { container } = render(
+      <LineChart payload={examplePayload} width={0} height={400} />,
+    );
+
+    expect(container.firstChild).toBeNull();
   });
 });

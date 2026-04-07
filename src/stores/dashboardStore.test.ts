@@ -65,6 +65,27 @@ describe('dashboardStore', () => {
     expect(updated?.layout).toEqual({ x: 3, y: 2, w: 4, h: 3 });
   });
 
+  it('refreshWidget updates lastFetched and can restore payload', () => {
+    const widget = makeWidget({
+      payload: { label: 'Old', value: 1 },
+      dataSource: {
+        pluginId: 'hardcoded',
+        endpoint: 'example',
+        lastFetched: '2026-03-28T10:00:00Z',
+      },
+    });
+    useDashboardStore.getState().addWidget(widget);
+
+    useDashboardStore.getState().refreshWidget(widget.instanceId, {
+      label: 'New',
+      value: 99,
+    });
+
+    const updated = useDashboardStore.getState().widgets[0];
+    expect(updated?.payload).toEqual({ label: 'New', value: 99 });
+    expect(updated?.dataSource.lastFetched).not.toBe('2026-03-28T10:00:00Z');
+  });
+
   it('batch updates layouts', () => {
     const w1 = makeWidget({ layout: { x: 0, y: 0, w: 6, h: 4 } });
     const w2 = makeWidget({ layout: { x: 6, y: 0, w: 6, h: 4 } });

@@ -21,4 +21,39 @@ describe('KPICard', () => {
     expect(screen.getByText('Status')).toBeInTheDocument();
     expect(screen.getByText('OK')).toBeInTheDocument();
   });
+
+  it('applies the shared color palette from uiState', () => {
+    const { container } = render(
+      <KPICard
+        payload={examplePayload}
+        width={300}
+        height={200}
+        uiState={{ colorPalette: 'warm' }}
+      />,
+    );
+    expect(container.firstChild).toHaveStyle('--kpi-accent: #f87171');
+  });
+
+  it('falls back to the default shared palette when the palette is missing', () => {
+    const { container } = render(
+      <KPICard
+        payload={examplePayload}
+        width={300}
+        height={200}
+      />,
+    );
+    expect(container.firstChild).toHaveStyle('--kpi-accent: #8b5cf6');
+  });
+
+  it('falls back to the default shared palette for an unknown palette name', () => {
+    const { container } = render(
+      <KPICard
+        payload={examplePayload}
+        width={300}
+        height={200}
+        uiState={{ colorPalette: 'unknown-palette' }}
+      />,
+    );
+    expect(container.firstChild).toHaveStyle('--kpi-accent: #8b5cf6');
+  });
 });

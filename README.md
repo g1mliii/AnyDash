@@ -69,6 +69,7 @@ tasks/              # Workflow tracking (todo, lessons, principles)
 ## Documentation
 
 - `IMPLEMENTATION_PLAN.md` — Phase-by-phase roadmap with regression tests
+- `docs/plugin-authoring.md` — Living UI plugin authoring contract and built-in conventions
 - `AGENT.md` — Development workflow and engineering standards
 - `CLAUDE.md` — Quick reference for AI assistants
 - `tasks/` — Workflow tracking and operating principles

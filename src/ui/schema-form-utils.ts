@@ -22,7 +22,7 @@ function unwrapOptional(field: ZodTypeAny): { inner: ZodTypeAny; isOptional: boo
   if (def.typeName === 'ZodOptional' || def.typeName === 'ZodNullable') {
     return { inner: def.innerType as ZodTypeAny, isOptional: true };
   }
-  
+
   if (def.typeName === 'ZodDefault') {
     return { inner: def.innerType as ZodTypeAny, isOptional: false };
   }

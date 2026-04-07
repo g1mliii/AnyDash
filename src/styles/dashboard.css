@@ -40,6 +40,26 @@
   overflow: hidden;
 }
 
+.widget-card-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  padding: clamp(16px, 4vw, 40px);
+  background: rgb(15 23 42 / 0.28);
+}
+
+.widget-card-expanded {
+  height: 100%;
+  border-color: color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  box-shadow:
+    0 28px 90px color-mix(in srgb, var(--color-accent) 10%, transparent),
+    0 18px 48px rgb(0 0 0 / 0.28);
+}
+
+.widget-card-expanded .widget-content {
+  padding: var(--space-md);
+}
+
 .widget-content {
   flex: 1;
   min-height: 0;
@@ -102,6 +122,10 @@
 }
 
 .widget-toolbar:hover .widget-toolbar-actions {
+  opacity: 1;
+}
+
+.widget-card-expanded .widget-toolbar-actions {
   opacity: 1;
 }
 

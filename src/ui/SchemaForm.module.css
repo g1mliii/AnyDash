@@ -49,6 +49,27 @@
   position: relative;
 }
 
+.inputWrap .input {
+  padding-right: 56px;
+}
+
+.clearBtn {
+  position: absolute;
+  top: 50%;
+  right: var(--space-xs);
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.clearBtn:hover {
+  color: var(--color-text);
+}
+
 .select {
   width: 100%;
   padding: var(--space-xs) var(--space-sm);

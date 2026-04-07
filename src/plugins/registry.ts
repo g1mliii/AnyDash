@@ -1,7 +1,7 @@
 import { lazy } from 'react';
-import type { ComponentType } from 'react';
-import type { ZodSchema } from 'zod';
-import type { WidgetManifest } from '../contracts/widget-contract';
+import type { ComponentType, LazyExoticComponent } from 'react';
+import type { SafeParseReturnType, ZodSchema } from 'zod';
+import type { WidgetInstance, WidgetManifest } from '../contracts/widget-contract';
 
 import { barChartManifest, payloadSchema as barChartSchema, uiStateSchema as barChartUiSchema } from './ui/bar-chart/manifest';
 import { lineChartManifest, payloadSchema as lineChartSchema, uiStateSchema as lineChartUiSchema } from './ui/line-chart/manifest';
@@ -9,37 +9,55 @@ import { kpiCardManifest, payloadSchema as kpiCardSchema, uiStateSchema as kpiCa
 import { dataTableManifest, payloadSchema as dataTableSchema, uiStateSchema as dataTableUiSchema } from './ui/data-table/manifest';
 
 /** Props that every UI plugin component receives. */
-interface WidgetPluginProps {
-  payload: unknown;
+interface WidgetPluginProps<TPayload = unknown> {
+  payload: TPayload;
   width: number;
   height: number;
   uiState?: Record<string, unknown>;
 }
 
+type RegisteredWidgetType = WidgetInstance['widgetType'];
+type WidgetPayload<TWidgetType extends RegisteredWidgetType> = Extract<WidgetInstance, { widgetType: TWidgetType }>['payload'];
+type WidgetManifestFor<TWidgetType extends RegisteredWidgetType> =
+  WidgetManifest & { widgetType: TWidgetType; examplePayload: WidgetPayload<TWidgetType> };
+type WidgetPluginModule<TWidgetType extends RegisteredWidgetType> =
+  Promise<{ default: ComponentType<WidgetPluginProps<WidgetPayload<TWidgetType>>> }>;
+interface PayloadSchema<TPayload> {
+  safeParse(data: unknown): SafeParseReturnType<unknown, TPayload>;
+}
+type RegisteredWidgetPayload = WidgetPayload<RegisteredWidgetType>;
+type RegisteredWidgetComponent = ComponentType<WidgetPluginProps<RegisteredWidgetPayload>>;
+
 interface UIPluginRegistration {
-  manifest: WidgetManifest;
-  component: React.LazyExoticComponent<ComponentType<WidgetPluginProps>>;
-  payloadSchema: ZodSchema;
+  manifest: WidgetManifestFor<RegisteredWidgetType>;
+  component: LazyExoticComponent<RegisteredWidgetComponent>;
+  payloadSchema: PayloadSchema<RegisteredWidgetPayload>;
   uiStateSchema?: ZodSchema;
 }
 
 const registry = new Map<string, UIPluginRegistration>();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type AnyPluginLoader = () => Promise<{ default: ComponentType<any> }>;
+function toRegistration<TWidgetType extends RegisteredWidgetType>(
+  manifest: WidgetManifestFor<TWidgetType>,
+  loader: () => WidgetPluginModule<TWidgetType>,
+  payloadSchema: PayloadSchema<WidgetPayload<TWidgetType>>,
+  uiStateSchema?: ZodSchema,
+): UIPluginRegistration {
+  return {
+    manifest: manifest as WidgetManifestFor<RegisteredWidgetType>,
+    component: lazy(loader) as LazyExoticComponent<RegisteredWidgetComponent>,
+    payloadSchema: payloadSchema as PayloadSchema<RegisteredWidgetPayload>,
+    uiStateSchema,
+  };
+}
 
-function register(
-  manifest: WidgetManifest,
-  loader: AnyPluginLoader,
-  payloadSchema: ZodSchema,
+function register<TWidgetType extends RegisteredWidgetType>(
+  manifest: WidgetManifestFor<TWidgetType>,
+  loader: () => WidgetPluginModule<TWidgetType>,
+  payloadSchema: PayloadSchema<WidgetPayload<TWidgetType>>,
   uiStateSchema?: ZodSchema,
 ) {
-  registry.set(manifest.widgetType, {
-    manifest,
-    component: lazy(loader as () => Promise<{ default: ComponentType<WidgetPluginProps> }>),
-    payloadSchema,
-    uiStateSchema,
-  });
+  registry.set(manifest.widgetType, toRegistration(manifest, loader, payloadSchema, uiStateSchema));
 }
 
 // Register built-in plugins

@@ -89,6 +89,17 @@ describe('SchemaForm', () => {
     expect(screen.getByText('Value Prefix')).toBeInTheDocument();
   });
 
+  it('adds name and autocomplete attributes to generated inputs', () => {
+    render(<SchemaForm schema={testSchema} values={{}} onChange={vi.fn()} />);
+
+    expect(screen.getByRole('checkbox')).toHaveAttribute('name', 'showGrid');
+    expect(screen.getByRole('combobox')).toHaveAttribute('name', 'curveType');
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('name', 'maxRows');
+    expect(screen.getByRole('spinbutton')).toHaveAttribute('autocomplete', 'off');
+    expect(screen.getByRole('textbox', { name: 'Value Prefix' })).toHaveAttribute('name', 'valuePrefix');
+    expect(screen.getByRole('textbox', { name: 'Value Prefix' })).toHaveAttribute('autocomplete', 'off');
+  });
+
   it('renders a number input for number fields', () => {
     render(<SchemaForm schema={testSchema} values={{}} onChange={vi.fn()} />);
     const numberInput = screen.getByRole('spinbutton');
@@ -115,6 +126,26 @@ describe('SchemaForm', () => {
     render(<SchemaForm schema={testSchema} values={{}} onChange={onChange} />);
     fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '25' } });
     expect(onChange).toHaveBeenCalledWith({ maxRows: 25 });
+  });
+
+  it('does not emit invalid partial state', () => {
+    const onChange = vi.fn();
+    render(<SchemaForm schema={testSchema} values={{}} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '0' } });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('renders a clear button for optional strings with a value', () => {
+    const onChange = vi.fn();
+    render(
+      <SchemaForm
+        schema={testSchema}
+        values={{ valuePrefix: '$' }}
+        onChange={onChange}
+      />,
+    );
+    fireEvent.click(screen.getByLabelText('Clear Value Prefix'));
+    expect(onChange).toHaveBeenCalledWith({ valuePrefix: undefined });
   });
 
   it('reflects current values', () => {

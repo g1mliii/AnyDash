@@ -105,4 +105,13 @@ describe('Widget contract property-based tests', () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it('rejects payloads with unexpected top-level fields in strict mode', () => {
+    const result = BarChartPayloadSchema.safeParse({
+      labels: ['Jan'],
+      datasets: [{ label: 'Revenue', values: [1] }],
+      extra: true,
+    });
+    expect(result.success).toBe(false);
+  });
 });

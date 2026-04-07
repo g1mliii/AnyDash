@@ -96,6 +96,11 @@ describe('WidgetContextMenu', () => {
       />,
     );
     fireEvent.click(screen.getByText('Remove widget'));
+    expect(screen.getByText('Confirm remove')).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(useDashboardStore.getState().widgets).toHaveLength(1);
+
+    fireEvent.click(screen.getByText('Confirm remove'));
     expect(onClose).toHaveBeenCalled();
     expect(useDashboardStore.getState().widgets).toHaveLength(0);
   });
@@ -142,5 +147,62 @@ describe('WidgetContextMenu', () => {
 
     expect(screen.queryByText('Show Grid')).not.toBeInTheDocument();
     expect(screen.getByText('Reset to defaults')).toBeInTheDocument();
+  });
+
+  it('uses dialog semantics instead of menu semantics', () => {
+    useDashboardStore.getState().addWidget(makeWidget());
+
+    render(
+      <WidgetContextMenu
+        instanceId="550e8400-e29b-41d4-a716-446655440000"
+        x={100}
+        y={100}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('dialog', { name: 'Test Bar Chart options' })).toBeInTheDocument();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it('removes document listeners on unmount', () => {
+    useDashboardStore.getState().addWidget(makeWidget());
+    const addSpy = vi.spyOn(document, 'addEventListener');
+    const removeSpy = vi.spyOn(document, 'removeEventListener');
+    const addWindowSpy = vi.spyOn(window, 'addEventListener');
+    const removeWindowSpy = vi.spyOn(window, 'removeEventListener');
+
+    const view = render(
+      <WidgetContextMenu
+        instanceId="550e8400-e29b-41d4-a716-446655440000"
+        x={100}
+        y={100}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const addedMouseDown = addSpy.mock.calls.find(([eventName]) => eventName === 'mousedown');
+    const addedKeyDown = addSpy.mock.calls.find(([eventName]) => eventName === 'keydown');
+    const addedResize = addWindowSpy.mock.calls.find(([eventName]) => eventName === 'resize');
+
+    view.unmount();
+
+    expect(addedMouseDown).toBeDefined();
+    expect(addedKeyDown).toBeDefined();
+    expect(addedResize).toBeDefined();
+    expect(removeSpy.mock.calls.some(([eventName, handler]) => (
+      eventName === 'mousedown' && handler === addedMouseDown?.[1]
+    ))).toBe(true);
+    expect(removeSpy.mock.calls.some(([eventName, handler]) => (
+      eventName === 'keydown' && handler === addedKeyDown?.[1]
+    ))).toBe(true);
+    expect(removeWindowSpy.mock.calls.some(([eventName, handler]) => (
+      eventName === 'resize' && handler === addedResize?.[1]
+    ))).toBe(true);
+
+    addSpy.mockRestore();
+    removeSpy.mockRestore();
+    addWindowSpy.mockRestore();
+    removeWindowSpy.mockRestore();
   });
 });

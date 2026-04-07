@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 import type { KPICardPayload } from '../../../contracts/widget-contract';
+import { resolvePalette } from '../palettes';
 import styles from './KPICard.module.css';
 
 interface Props {
@@ -11,6 +13,7 @@ interface Props {
 
 export default function KPICard({ payload, uiState }: Props) {
   const isNumericValue = typeof payload.value === 'number';
+  const accentTone = resolvePalette(uiState?.colorPalette as string | undefined)[0];
   const showChange = uiState?.showChange !== undefined ? (uiState.showChange as boolean) : true;
   const valuePrefix = uiState?.valuePrefix !== undefined ? (uiState.valuePrefix as string) : '';
   const valueSuffix = uiState?.valueSuffix !== undefined ? (uiState.valueSuffix as string) : '';
@@ -18,9 +21,10 @@ export default function KPICard({ payload, uiState }: Props) {
   const formattedValue = typeof payload.value === 'number'
     ? payload.value.toLocaleString()
     : payload.value;
+  const style = { '--kpi-accent': accentTone } as CSSProperties;
 
   return (
-    <div className={styles.card}>
+    <div className={styles.card} style={style}>
       <span className={styles.label}>{payload.label}</span>
       <span className={isNumericValue ? styles.valueNumeric : styles.valueText}>
         {valuePrefix}{formattedValue}{valueSuffix}

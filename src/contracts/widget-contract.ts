@@ -9,14 +9,14 @@ const LayoutSchema = z.object({
   y: z.number().int().min(0),
   w: z.number().int().min(1).max(12),
   h: z.number().int().min(1).max(12),
-});
+}).strict();
 
 const DataSourceSchema = z.object({
   pluginId: z.string().min(1),
   endpoint: z.string().min(1),
   lastFetched: z.string().datetime(),
   refreshInterval: z.number().int().positive().optional(),
-});
+}).strict();
 
 const WidgetBaseSchema = z.object({
   instanceId: z.string().uuid(),
@@ -24,19 +24,19 @@ const WidgetBaseSchema = z.object({
   dataSource: DataSourceSchema,
   layout: LayoutSchema,
   uiState: z.record(z.unknown()).optional(),
-});
+}).strict();
 
 // --- Bar Chart ---
 
 const CategoricalChartDatasetSchema = z.object({
   label: z.string(),
   values: z.array(z.number()),
-});
+}).strict();
 
 const CategoricalChartPayloadSchema = z.object({
   labels: z.array(z.string()).min(1),
   datasets: z.array(CategoricalChartDatasetSchema).min(1),
-});
+}).strict();
 
 const BarChartPayloadSchema = CategoricalChartPayloadSchema;
 
@@ -61,7 +61,7 @@ const KPICardPayloadSchema = z.object({
   value: z.union([z.number(), z.string()]),
   change: z.number().optional(),
   changeDirection: z.enum(['up', 'down']).optional(),
-});
+}).strict();
 
 const KPICardInstanceSchema = WidgetBaseSchema.extend({
   widgetType: z.literal('kpi-card'),
@@ -75,12 +75,12 @@ const ColumnSchema = z.object({
   label: z.string().min(1),
   type: z.enum(['string', 'number', 'date', 'boolean']).default('string'),
   sortable: z.boolean().default(true),
-});
+}).strict();
 
 const DataTablePayloadSchema = z.object({
   columns: z.array(ColumnSchema).min(1),
   rows: z.array(z.record(z.unknown())),
-});
+}).strict();
 
 const DataTableInstanceSchema = WidgetBaseSchema.extend({
   widgetType: z.literal('data-table'),
@@ -105,7 +105,7 @@ const WidgetManifestSchema = z.object({
   description: z.string().min(1),
   examplePayload: z.unknown(),
   uiStateSchema: z.unknown().optional(),
-});
+}).strict();
 
 // --- Dashboard Layout ---
 
@@ -117,7 +117,7 @@ const DashboardLayoutSchema = z.object({
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   version: z.number().int().positive(),
-});
+}).strict();
 
 // --- Inferred types ---
 

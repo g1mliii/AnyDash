@@ -6,7 +6,7 @@ import { WidgetPicker } from './ui/WidgetPicker';
 import { WidgetContextMenuProvider } from './dashboard/WidgetContextMenuProvider';
 import { useDashboardStore } from './stores/dashboardStore';
 import { getPlugin } from './plugins/registry';
-import { saveDashboard, loadDashboard, flushDashboardSave } from './dashboard/LayoutSerializer';
+import { saveDashboard, loadDashboard, flushDashboardSave, flushDashboardSaveSync } from './dashboard/LayoutSerializer';
 import { WidgetInstanceSchema } from './contracts/widget-contract';
 import type { WidgetInstance } from './contracts/widget-contract';
 import styles from './App.module.css';
@@ -44,6 +44,10 @@ function createWidgetInstance(widgetType: string, widgets: WidgetInstance[]): Wi
   }
 
   return result.data;
+}
+
+function isTauri(): boolean {
+  return '__TAURI_INTERNALS__' in window;
 }
 
 function App() {
@@ -93,21 +97,90 @@ function App() {
 
   // Flush pending saves to the same backing store used during normal autosave.
   useEffect(() => {
-    function flushPendingSave() {
-      const { widgets: w, meta: m } = useDashboardStore.getState();
-      flushDashboardSave(w, m);
+    function getCurrentDashboardState() {
+      return useDashboardStore.getState();
+    }
+
+    async function flushPendingSave() {
+      const { widgets: w, meta: m } = getCurrentDashboardState();
+      await flushDashboardSave(w, m);
+    }
+
+    function flushBrowserPendingSave() {
+      const { widgets: w, meta: m } = getCurrentDashboardState();
+      try {
+        flushDashboardSaveSync(w, m);
+      } catch (err) {
+        console.error('Failed to flush dashboard:', err);
+      }
+    }
+
+    if (isTauri()) {
+      let disposed = false;
+      let closing = false;
+      let unlistenCloseRequested: (() => void) | null = null;
+      const isDisposed = () => disposed;
+
+      // Tauri close requests can be awaited; use that path instead of unload fire-and-forget.
+      void (async () => {
+        const { getCurrentWindow } = await import('@tauri-apps/api/window');
+        const appWindow = getCurrentWindow();
+        const unlisten = await appWindow.onCloseRequested(async (event) => {
+          if (closing) return;
+
+          event.preventDefault();
+
+          try {
+            await flushPendingSave();
+          } catch (err) {
+            console.error('Failed to flush dashboard before close:', err);
+          } finally {
+            closing = true;
+            try {
+              await appWindow.close();
+            } catch (closeErr) {
+              closing = false;
+              console.error('Failed to close dashboard window:', closeErr);
+            }
+          }
+        });
+
+        if (isDisposed()) {
+          unlisten();
+          return;
+        }
+
+        unlistenCloseRequested = unlisten;
+      })().catch((err: unknown) => {
+        console.error('Failed to attach Tauri close handler:', err);
+      });
+
+      return () => {
+        disposed = true;
+        unlistenCloseRequested?.();
+      };
+    }
+
+    function handlePageHide() {
+      flushBrowserPendingSave();
+    }
+
+    function handleBeforeUnload() {
+      flushBrowserPendingSave();
     }
 
     function handleVisibilityChange() {
-      if (document.visibilityState === 'hidden') flushPendingSave();
+      if (document.visibilityState === 'hidden') {
+        flushBrowserPendingSave();
+      }
     }
 
-    window.addEventListener('beforeunload', flushPendingSave);
-    window.addEventListener('pagehide', flushPendingSave);
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('pagehide', handlePageHide);
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      window.removeEventListener('beforeunload', flushPendingSave);
-      window.removeEventListener('pagehide', flushPendingSave);
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('pagehide', handlePageHide);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);

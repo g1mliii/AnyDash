@@ -11,7 +11,7 @@ const examplePayload: BarChartPayload = {
   ],
 };
 
-const barChartManifest: WidgetManifest = {
+const barChartManifest: WidgetManifest & { widgetType: 'bar-chart'; examplePayload: BarChartPayload } = {
   widgetType: 'bar-chart',
   version: '1.0.0',
   title: 'Bar Chart',

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useRef, useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RotateCcw, Trash2 } from 'lucide-react';
 import { z } from 'zod';
@@ -22,7 +22,21 @@ function getObjectSchema(schema: z.ZodTypeAny | undefined): ZodObject<ZodRawShap
 function WidgetContextMenu({ instanceId, x, y, onClose }: Props) {
   const menuRef = useRef<HTMLDivElement>(null);
   const posRef = useRef({ x, y });
+  const [isConfirmingRemove, setIsConfirmingRemove] = useState(false);
 
+  const positionMenu = useCallback((nextPosition?: { x: number; y: number }) => {
+    const el = menuRef.current;
+    if (!el) return;
+
+    const targetPosition = nextPosition ?? posRef.current;
+    const rect = el.getBoundingClientRect();
+    const clampedX = Math.min(targetPosition.x, window.innerWidth - rect.width - 8);
+    const clampedY = Math.min(targetPosition.y, window.innerHeight - rect.height - 8);
+    posRef.current = { x: Math.max(8, clampedX), y: Math.max(8, clampedY) };
+    el.style.left = `${String(posRef.current.x)}px`;
+    el.style.top = `${String(posRef.current.y)}px`;
+    el.style.visibility = 'visible';
+  }, []);
 
   const selectWidget = useMemo(
     () => (s: ReturnType<typeof useDashboardStore.getState>) =>
@@ -36,16 +50,19 @@ function WidgetContextMenu({ instanceId, x, y, onClose }: Props) {
 
   // Clamp position to viewport
   useLayoutEffect(() => {
-    const el = menuRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const clampedX = Math.min(x, window.innerWidth - rect.width - 8);
-    const clampedY = Math.min(y, window.innerHeight - rect.height - 8);
-    posRef.current = { x: Math.max(8, clampedX), y: Math.max(8, clampedY) };
-    el.style.left = `${String(posRef.current.x)}px`;
-    el.style.top = `${String(posRef.current.y)}px`;
-    el.style.visibility = 'visible';
-  }, [x, y]);
+    positionMenu({ x, y });
+  }, [positionMenu, x, y]);
+
+  useEffect(() => {
+    function handleResize() {
+      positionMenu();
+    }
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [positionMenu]);
 
   // Dismiss on click-outside or Escape
   useEffect(() => {
@@ -71,13 +88,19 @@ function WidgetContextMenu({ instanceId, x, y, onClose }: Props) {
   );
 
   const handleReset = useCallback(() => {
+    setIsConfirmingRemove(false);
     resetUiState(instanceId);
   }, [resetUiState, instanceId]);
 
   const handleRemove = useCallback(() => {
-    removeWidget(instanceId);
-    onClose();
-  }, [removeWidget, instanceId, onClose]);
+    if (isConfirmingRemove) {
+      removeWidget(instanceId);
+      onClose();
+      return;
+    }
+
+    setIsConfirmingRemove(true);
+  }, [isConfirmingRemove, removeWidget, instanceId, onClose]);
 
   if (!widget) return null;
 
@@ -89,7 +112,8 @@ function WidgetContextMenu({ instanceId, x, y, onClose }: Props) {
       ref={menuRef}
       className={styles.menu}
       style={{ left: x, top: y, visibility: 'hidden' }}
-      role="menu"
+      role="dialog"
+      aria-label={`${widget.title} options`}
     >
       <div className={styles.header}>
         <span className={styles.title}>{widget.title}</span>
@@ -114,7 +138,7 @@ function WidgetContextMenu({ instanceId, x, y, onClose }: Props) {
         </button>
         <button className={[styles.actionBtn, styles.dangerBtn].join(' ')} onClick={handleRemove}>
           <Trash2 size={14} />
-          <span>Remove widget</span>
+          <span>{isConfirmingRemove ? 'Confirm remove' : 'Remove widget'}</span>
         </button>
       </div>
     </div>

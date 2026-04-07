@@ -11,6 +11,7 @@ interface Props {
 }
 
 function SchemaForm({ schema, values, onChange }: Props) {
+  const partialSchema = useMemo(() => schema.partial(), [schema]);
   const fields = useMemo(() => {
     const result: FieldMeta[] = [];
     for (const [key, field] of Object.entries(schema.shape)) {
@@ -22,9 +23,13 @@ function SchemaForm({ schema, values, onChange }: Props) {
 
   const handleChange = useCallback(
     (key: string, value: unknown) => {
-      onChange({ [key]: value });
+      const nextState = { ...values, [key]: value };
+      const result = partialSchema.safeParse(nextState);
+      if (!result.success) return;
+      const parsedValue: unknown = result.data[key as keyof typeof result.data];
+      onChange({ [key]: parsedValue });
     },
-    [onChange],
+    [onChange, partialSchema, values],
   );
 
   if (fields.length === 0) return null;
@@ -57,6 +62,7 @@ function SchemaField({ field, value, onChange }: FieldProps) {
           <span className={styles.label}>{field.label}</span>
           <input
             type="checkbox"
+            name={field.key}
             className={styles.toggle}
             checked={value === true}
             onChange={(e) => { onChange(field.key, e.target.checked); }}
@@ -72,6 +78,7 @@ function SchemaField({ field, value, onChange }: FieldProps) {
           </label>
           <select
             id={`sf-${field.key}`}
+            name={field.key}
             className={styles.select}
             value={typeof value === 'string' ? value : ''}
             onChange={(e) => {
@@ -96,8 +103,10 @@ function SchemaField({ field, value, onChange }: FieldProps) {
           </label>
           <input
             id={`sf-${field.key}`}
+            name={field.key}
             type="number"
             className={styles.input}
+            autoComplete="off"
             value={value != null ? Number(value) : ''}
             min={field.min}
             max={field.max}
@@ -119,14 +128,26 @@ function SchemaField({ field, value, onChange }: FieldProps) {
           <div className={styles.inputWrap}>
             <input
               id={`sf-${field.key}`}
+              name={field.key}
               type="text"
               className={styles.input}
+              autoComplete="off"
               value={typeof value === 'string' ? value : ''}
               placeholder={field.isOptional ? 'Default' : undefined}
               onChange={(e) => {
                 onChange(field.key, e.target.value || undefined);
               }}
             />
+            {field.isOptional && typeof value === 'string' && value.length > 0 && (
+              <button
+                type="button"
+                className={styles.clearBtn}
+                aria-label={`Clear ${field.label}`}
+                onClick={() => { onChange(field.key, undefined); }}
+              >
+                Clear
+              </button>
+            )}
           </div>
         </div>
       );

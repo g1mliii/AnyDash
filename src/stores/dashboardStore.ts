@@ -15,6 +15,7 @@ interface DashboardState {
 
   addWidget: (widget: WidgetInstance) => void;
   removeWidget: (instanceId: string) => void;
+  refreshWidget: (instanceId: string, payload?: WidgetInstance['payload']) => void;
   updateWidgetLayout: (instanceId: string, layout: Layout) => void;
   batchUpdateLayouts: (layouts: { i: string; x: number; y: number; w: number; h: number }[]) => void;
   updateWidgetUiState: (instanceId: string, uiState: Record<string, unknown>) => void;
@@ -50,6 +51,26 @@ const useDashboardStore = create<DashboardState>()((set) => ({
   removeWidget: (instanceId) => {
     set((state) => ({
       widgets: state.widgets.filter((w) => w.instanceId !== instanceId),
+      meta: { ...state.meta, updatedAt: now() },
+    }));
+  },
+
+  refreshWidget: (instanceId, payload) => {
+    set((state) => ({
+      widgets: state.widgets.map((w) => {
+        if (w.instanceId !== instanceId) return w;
+
+        const refreshed = {
+          ...w,
+          payload: payload ?? w.payload,
+          dataSource: {
+            ...w.dataSource,
+            lastFetched: now(),
+          },
+        };
+
+        return refreshed as WidgetInstance;
+      }),
       meta: { ...state.meta, updatedAt: now() },
     }));
   },

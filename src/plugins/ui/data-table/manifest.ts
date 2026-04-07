@@ -16,7 +16,7 @@ const examplePayload: DataTablePayload = {
   ],
 };
 
-const dataTableManifest: WidgetManifest = {
+const dataTableManifest: WidgetManifest & { widgetType: 'data-table'; examplePayload: DataTablePayload } = {
   widgetType: 'data-table',
   version: '1.0.0',
   title: 'Data Table',

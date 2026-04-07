@@ -8,8 +8,7 @@ describe('BarChart', () => {
     const { container } = render(
       <BarChart payload={examplePayload} width={600} height={400} />,
     );
-    // recharts renders a ResponsiveContainer div
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('.recharts-wrapper')).toBeInTheDocument();
   });
 
   it('accepts payload with multiple datasets', () => {
@@ -27,7 +26,7 @@ describe('BarChart', () => {
         height={400}
       />,
     );
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('.recharts-wrapper')).toBeInTheDocument();
   });
 
   it('hides legend when uiState.showLegend is false', () => {
@@ -52,6 +51,14 @@ describe('BarChart', () => {
         uiState={{ showGrid: false }}
       />,
     );
-    expect(container.querySelector('.recharts-responsive-container')).toBeInTheDocument();
+    expect(container.querySelector('.recharts-wrapper')).toBeInTheDocument();
+  });
+
+  it('does not render before the container has a measurable size', () => {
+    const { container } = render(
+      <BarChart payload={examplePayload} width={600} height={0} />,
+    );
+
+    expect(container.firstChild).toBeNull();
   });
 });

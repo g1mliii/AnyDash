@@ -71,20 +71,19 @@ async function saveDashboard(widgets: WidgetInstance[], meta: DashboardMeta): Pr
 }
 
 /** Best-effort lifecycle save that targets the same storage backend as autosave. */
-function flushDashboardSave(widgets: WidgetInstance[], meta: DashboardMeta): void {
+async function flushDashboardSave(widgets: WidgetInstance[], meta: DashboardMeta): Promise<void> {
   if (isTauri()) {
-    void saveDashboard(widgets, meta).catch((err: unknown) => {
-      console.error('Failed to flush dashboard:', err);
-    });
+    await saveDashboard(widgets, meta);
     return;
   }
 
-  try {
-    const json = serializeDashboard(widgets, meta);
-    localStorage.setItem(STORAGE_KEY, json);
-  } catch (err) {
-    console.error('Failed to flush dashboard:', err);
-  }
+  flushDashboardSaveSync(widgets, meta);
+}
+
+/** Synchronous browser-only flush for unload-time persistence. */
+function flushDashboardSaveSync(widgets: WidgetInstance[], meta: DashboardMeta): void {
+  const json = serializeDashboard(widgets, meta);
+  localStorage.setItem(STORAGE_KEY, json);
 }
 
 /** Load dashboard from persistent storage. Returns null if nothing saved. */
@@ -124,6 +123,7 @@ export {
   deserializeDashboard,
   saveDashboard,
   flushDashboardSave,
+  flushDashboardSaveSync,
   loadDashboard,
   deleteSavedDashboard,
 };

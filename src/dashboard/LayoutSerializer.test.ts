@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import fc from 'fast-check';
-import { serializeDashboard, deserializeDashboard, flushDashboardSave } from './LayoutSerializer';
+import { serializeDashboard, deserializeDashboard, flushDashboardSave, flushDashboardSaveSync } from './LayoutSerializer';
 import type { DashboardMeta } from '../stores/dashboardStore';
 import type { WidgetInstance } from '../contracts/widget-contract';
 
@@ -77,9 +77,30 @@ describe('LayoutSerializer', () => {
     });
 
     try {
-      flushDashboardSave([sampleWidget], meta);
+      flushDashboardSaveSync([sampleWidget], meta);
 
       expect(setItem).toHaveBeenCalledWith('anydash-dashboard', serializeDashboard([sampleWidget], meta));
+    } finally {
+      Object.defineProperty(globalThis, 'localStorage', {
+        configurable: true,
+        value: originalLocalStorage,
+      });
+    }
+  });
+
+  it('exposes lifecycle flush completion to callers', async () => {
+    const meta = makeMeta();
+    const originalLocalStorage = globalThis.localStorage;
+    const setItem = vi.fn();
+
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      value: { setItem },
+    });
+
+    try {
+      await expect(flushDashboardSave([sampleWidget], meta)).resolves.toBeUndefined();
+      expect(setItem).toHaveBeenCalledTimes(1);
     } finally {
       Object.defineProperty(globalThis, 'localStorage', {
         configurable: true,

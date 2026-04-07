@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { WidgetManifest, KPICardPayload } from '../../../contracts/widget-contract';
 import { KPICardPayloadSchema } from '../../../contracts/widget-contract';
+import { paletteKeys } from '../palettes';
 
 const examplePayload: KPICardPayload = {
   label: 'Active Users',
@@ -9,7 +10,7 @@ const examplePayload: KPICardPayload = {
   changeDirection: 'up',
 };
 
-const kpiCardManifest: WidgetManifest = {
+const kpiCardManifest: WidgetManifest & { widgetType: 'kpi-card'; examplePayload: KPICardPayload } = {
   widgetType: 'kpi-card',
   version: '1.0.0',
   title: 'KPI Card',
@@ -18,7 +19,7 @@ const kpiCardManifest: WidgetManifest = {
 };
 
 const uiStateSchema = z.object({
-  accentColor: z.string().describe('Accent Color').optional(),
+  colorPalette: z.enum(paletteKeys).describe('Color Palette').optional(),
   showChange: z.boolean().describe('Show Change').optional(),
   valuePrefix: z.string().describe('Value Prefix').optional(),
   valueSuffix: z.string().describe('Value Suffix').optional(),

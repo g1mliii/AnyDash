@@ -11,7 +11,7 @@ const examplePayload: LineChartPayload = {
   ],
 };
 
-const lineChartManifest: WidgetManifest = {
+const lineChartManifest: WidgetManifest & { widgetType: 'line-chart'; examplePayload: LineChartPayload } = {
   widgetType: 'line-chart',
   version: '1.0.0',
   title: 'Line Chart',
